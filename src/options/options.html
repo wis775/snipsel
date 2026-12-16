@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>Textbausteine</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <header>
+    <h1>Textbausteine</h1>
+    <div class="actions">
+      <button id="add">+ Neuer Baustein</button>
+      <button id="export">Exportieren</button>
+      <label class="button">Importieren<input type="file" id="import" accept=".json,application/json" hidden></label>
+    </div>
+  </header>
+  <p class="hint">Tippe das Kürzel (z. B. <code>;story</code>) in ein Textfeld, oder füge per Rechtsklick → „Textbaustein einfügen“ ein. Änderungen werden automatisch gespeichert.</p>
+  <div id="list"></div>
+  <div id="status" role="status"></div>
+  <template id="row">
+    <section class="tpl">
+      <div class="meta">
+        <input class="name" placeholder="Name, z. B. User Story">
+        <input class="trigger" placeholder="Kürzel, z. B. ;story">
+        <button class="del" title="Löschen">Löschen</button>
+      </div>
+      <textarea class="text" rows="8" placeholder="Text des Bausteins"></textarea>
+      <div class="warn"></div>
+    </section>
+  </template>
+  <script src="options.js"></script>
+</body>
+</html>
