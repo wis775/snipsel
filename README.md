@@ -102,11 +102,25 @@ To package: `cd src && zip -r ../snipsel.xpi .`
 
 ### Releases
 
-Releases are automatic. Bump `version` in `src/manifest.json` in your pull request; after the merge
-to `main`, GitHub Actions builds the `.xpi`, publishes the release `v<version>` and, if the repository secrets
+Releases are automatic and you don't need to touch the version. After a pull request that changes
+something under `src/` is merged to `main`, GitHub Actions raises `version` in `src/manifest.json`, commits
+that to `main`, builds the `.xpi` and publishes the release `v<version>`. If the repository secrets
 `AMO_JWT_ISSUER` and `AMO_JWT_SECRET` ([AMO API keys](https://addons.mozilla.org/developers/addon/api/key/)) are set,
-adds a Mozilla-signed `snipsel-<version>-signed.xpi` (unlisted channel) and registers it in `updates.json`,
+it also adds a Mozilla-signed `snipsel-<version>-signed.xpi` (unlisted channel) and registers it in `updates.json`,
 so installed copies update automatically.
+
+Pull request labels choose the version step:
+
+| Label | Effect |
+|---|---|
+| *(none)* | patch: `1.5.0` → `1.5.1` |
+| `minor` | `1.5.0` → `1.6.0` |
+| `major` | `1.5.0` → `2.0.0` |
+| `no-release` | no version bump, no release |
+
+Pull requests that only touch docs, the README or workflows produce no release. If you bump the version
+in the pull request yourself, that version is used as-is. A missed release can be run by hand under
+*Actions → Release → Run workflow* (optionally with a bump).
 Every pull request is checked (syntax, JSON, translations) and gets the built `.xpi` as an artifact.
 
 Issues and pull requests are welcome.

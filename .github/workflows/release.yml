@@ -1,40 +1,118 @@
 name: Release
 
-# Baut nach jedem Merge auf main die .xpi und legt ein GitHub-Release an,
-# sofern es für die Version aus src/manifest.json noch keins gibt.
-# Sind die Secrets AMO_JWT_ISSUER und AMO_JWT_SECRET gesetzt, wird die .xpi
-# zusätzlich von Mozilla als "nicht gelistet" signiert und ans Release gehängt.
+# Läuft nach jedem gemergten Pull Request auf main, der etwas unter src/ ändert
+# (reine Doku- oder Workflow-Änderungen lösen kein Release aus).
+#
+# 1. Version erhöhen: Gibt es für die Version aus src/manifest.json schon ein
+#    Release, erhöht der Workflow sie selbst und committet src/manifest.json
+#    als github-actions[bot] auf main. Standard ist ein Patch-Bump (1.5.0 -> 1.5.1).
+#    PR-Label "minor" -> 1.6.0, PR-Label "major" -> 2.0.0, PR-Label "no-release"
+#    -> kein Bump, kein Release. Wurde die Version im PR schon von Hand erhöht,
+#    bleibt sie so.
+# 2. .xpi bauen und GitHub-Release v<version> anlegen.
+# 3. Sind die Secrets AMO_JWT_ISSUER und AMO_JWT_SECRET gesetzt, die .xpi bei
+#    Mozilla als "nicht gelistet" signieren, ans Release hängen und updates.json
+#    auf main aktualisieren.
+#
+# Commits mit dem GITHUB_TOKEN starten keine weiteren Workflow-Läufe, die
+# Bot-Commits lösen also kein zweites Release aus.
+#
+# Manuell (workflow_dispatch): ohne Bump wird nur ein fehlendes Release für die
+# aktuelle Version nachgeholt; mit bump=patch/minor/major wird vorher erhöht.
 on:
-  push:
+  pull_request:
+    types: [closed]
     branches: [main]
+    paths: ['src/**']
   workflow_dispatch:
+    inputs:
+      bump:
+        description: Version erhöhen
+        type: choice
+        options: [none, patch, minor, major]
+        default: none
 
 permissions:
   contents: write
 
+# Mehrere Merges kurz hintereinander nacheinander abarbeiten, damit jeder Lauf
+# den Bump des vorigen sieht.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
   release:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.pull_request.merged == true &&
+       !contains(github.event.pull_request.labels.*.name, 'no-release'))
     runs-on: ubuntu-latest
     env:
       HAS_AMO_KEYS: ${{ secrets.AMO_JWT_ISSUER != '' && secrets.AMO_JWT_SECRET != '' }}
+      GH_TOKEN: ${{ github.token }}
     steps:
+      # Immer den aktuellen Stand von main, nicht den Merge-Commit: so sind
+      # Bot-Commits früherer Läufe enthalten und der Push geht durch.
       - uses: actions/checkout@v4
+        with:
+          ref: main
 
-      - name: Version aus manifest.json lesen
-        id: version
+      - name: Bump-Art bestimmen
+        id: bump
+        env:
+          LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+          DISPATCH_BUMP: ${{ inputs.bump }}
         run: |
-          VERSION=$(jq -r .version src/manifest.json)
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            BUMP="$DISPATCH_BUMP"
+          elif echo "$LABELS" | jq -e 'index("major")' >/dev/null; then
+            BUMP=major
+          elif echo "$LABELS" | jq -e 'index("minor")' >/dev/null; then
+            BUMP=minor
+          else
+            BUMP=patch
+          fi
+          echo "bump=$BUMP" >> "$GITHUB_OUTPUT"
+          echo "Bump-Art: $BUMP"
+
+      - name: Version erhöhen und auf main committen
+        id: version
+        env:
+          BUMP: ${{ steps.bump.outputs.bump }}
+        run: |
+          CURRENT=$(jq -r .version src/manifest.json)
+          if [ "$BUMP" = "none" ]; then
+            VERSION="$CURRENT"
+          elif [ "${{ github.event_name }}" = "pull_request" ] && ! gh release view "v$CURRENT" >/dev/null 2>&1; then
+            # Version wurde im PR schon von Hand erhöht: nicht nochmal erhöhen.
+            echo "::notice::Version $CURRENT hat noch kein Release, sie wird ohne Bump übernommen."
+            VERSION="$CURRENT"
+          else
+            IFS=. read -r MAJOR MINOR PATCH <<< "$CURRENT"
+            case "$BUMP" in
+              major) VERSION="$((MAJOR + 1)).0.0" ;;
+              minor) VERSION="$MAJOR.$((MINOR + 1)).0" ;;
+              *)     VERSION="$MAJOR.$MINOR.$((${PATCH:-0} + 1))" ;;
+            esac
+            jq --arg v "$VERSION" '.version = $v' src/manifest.json > manifest.tmp && mv manifest.tmp src/manifest.json
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add src/manifest.json
+            git commit -m "Version $VERSION ($BUMP)"
+            git push origin HEAD:main
+            echo "Version $CURRENT -> $VERSION"
+          fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Prüfen, ob das Release schon existiert
         id: exists
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           if gh release view "${{ steps.version.outputs.tag }}" >/dev/null 2>&1; then
             echo "exists=true" >> "$GITHUB_OUTPUT"
-            echo "::notice::Release ${{ steps.version.outputs.tag }} existiert schon. Für ein neues Release die Version in src/manifest.json erhöhen."
+            echo "::notice::Release ${{ steps.version.outputs.tag }} existiert schon."
           else
             echo "exists=false" >> "$GITHUB_OUTPUT"
           fi
@@ -47,21 +125,18 @@ jobs:
 
       - name: Release anlegen
         if: steps.exists.outputs.exists == 'false'
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "${{ steps.version.outputs.tag }}" \
             "dist/snipsel-${{ steps.version.outputs.version }}.xpi" \
             --title "Snipsel ${{ steps.version.outputs.version }}" \
             --generate-notes \
-            --target "${{ github.sha }}"
+            --target "${{ steps.version.outputs.sha }}"
 
       - name: Bei AMO signieren (nicht gelistet)
         if: steps.exists.outputs.exists == 'false' && env.HAS_AMO_KEYS == 'true'
         env:
           AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
           AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
-          GH_TOKEN: ${{ github.token }}
         run: |
           npx --yes web-ext@8 sign \
             --source-dir src \

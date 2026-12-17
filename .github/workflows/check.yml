@@ -1,9 +1,11 @@
 name: Check
 
-# Schnelle Prüfung für Pull Requests: Syntax, JSON und ob die Version erhöht wurde.
+# Schnelle Prüfung für Pull Requests: Syntax, JSON, Übersetzungen und welches
+# Release der Merge auslösen wird.
 on:
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, labeled, unlabeled]
 
 jobs:
   check:
@@ -30,14 +32,25 @@ jobs:
       - name: AMO-Prüfung (web-ext lint, self-hosted wegen update_url)
         run: npx --yes web-ext@8 lint --source-dir src --self-hosted --warnings-as-errors=false
 
-      - name: Version erhöht?
+      - name: Release-Vorschau
+        env:
+          LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
         run: |
-          NEW=$(jq -r .version src/manifest.json)
-          OLD=$(git show "origin/${{ github.base_ref }}:src/manifest.json" | jq -r .version)
-          if [ "$NEW" = "$OLD" ]; then
-            echo "::warning::Version ist unverändert ($NEW). Nach dem Merge wird kein neues Release gebaut."
+          if git diff --quiet "origin/${{ github.base_ref }}...HEAD" -- src; then
+            echo "::notice::Keine Änderung unter src/: nach dem Merge entsteht kein Release."
+          elif echo "$LABELS" | jq -e 'index("no-release")' >/dev/null; then
+            echo "::notice::Label no-release: nach dem Merge entsteht kein Release."
           else
-            echo "Version $OLD -> $NEW: nach dem Merge entsteht Release v$NEW."
+            NEW=$(jq -r .version src/manifest.json)
+            OLD=$(git show "origin/${{ github.base_ref }}:src/manifest.json" | jq -r .version)
+            if [ "$NEW" != "$OLD" ]; then
+              echo "::notice::Version im PR von Hand erhöht ($OLD -> $NEW): nach dem Merge entsteht Release v$NEW."
+            else
+              BUMP=patch
+              echo "$LABELS" | jq -e 'index("minor")' >/dev/null && BUMP=minor
+              echo "$LABELS" | jq -e 'index("major")' >/dev/null && BUMP=major
+              echo "::notice::Nach dem Merge wird die Version automatisch erhöht ($BUMP, aktuell $OLD) und ein Release gebaut."
+            fi
           fi
 
       - name: .xpi bauen
