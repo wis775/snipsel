@@ -247,6 +247,7 @@
     if (inserting || e.isComposing) return;
     if (!templates.length) { popup.hide(); return; }
     const el = e.target;
+    if (el.closest && el.closest("[data-snipsel-off]")) { popup.hide(); return; }
 
     if (isTextField(el)) {
       const pos = el.selectionStart;
