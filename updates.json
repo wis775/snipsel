@@ -9,6 +9,10 @@
         {
           "version": "1.4.2",
           "update_link": "https://github.com/wis775/snipsel/releases/download/v1.4.2/snipsel-1.4.2-signed.xpi"
+        },
+        {
+          "version": "1.5.0",
+          "update_link": "https://github.com/wis775/snipsel/releases/download/v1.5.0/snipsel-1.5.0-signed.xpi"
         }
       ]
     }
