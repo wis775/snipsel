@@ -46,3 +46,12 @@ select { font: inherit; padding: 5px 8px; border: 1px solid var(--field-border);
 .hint.small { font-size: 13px; margin: 10px 0 6px; }
 .rich { min-height: 80px; padding: 6px 8px; border: 1px solid var(--field-border); border-radius: 6px; background: var(--field-bg); white-space: pre-wrap; }
 .rich:focus { outline: 2px solid AccentColor; outline-offset: -1px; }
+.sites { border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin: 16px 0; }
+.sites h2 { font-size: 16px; margin: 0 0 4px; }
+.sites .hint.small { margin: 0 0 8px; }
+.site-add { display: flex; gap: 8px; }
+.site-add input { flex: 1; font-family: ui-monospace, monospace; }
+#site-list { list-style: none; padding: 0; margin: 8px 0 0; }
+#site-list li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px solid var(--border); }
+#site-list li span { font-family: ui-monospace, monospace; }
+#site-list:empty { display: none; }

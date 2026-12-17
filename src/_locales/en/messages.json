@@ -105,5 +105,35 @@
   },
   "optTryRich": {
     "message": "Rich-text field (like Jira's visual editor):"
+  },
+  "optSitesTitle": {
+    "message": "Websites"
+  },
+  "optSitesHint": {
+    "message": "Snipsel only runs on websites you allow here, so typing ; works there. Firefox asks you to confirm each site. The context menu works everywhere."
+  },
+  "optSitesPh": {
+    "message": "e.g. jira.example.com"
+  },
+  "optSitesAdd": {
+    "message": "Allow"
+  },
+  "optSitesAll": {
+    "message": "Allow all websites"
+  },
+  "optSitesAllLabel": {
+    "message": "All websites"
+  },
+  "optSitesRemove": {
+    "message": "Remove"
+  },
+  "optSitesNone": {
+    "message": "No websites allowed yet."
+  },
+  "optSitesInvalid": {
+    "message": "Please enter a domain, e.g. jira.example.com or *.example.com."
+  },
+  "optSitesGranted": {
+    "message": "Website allowed"
   }
 }

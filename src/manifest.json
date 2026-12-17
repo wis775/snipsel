@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "__MSG_extName__",
-  "version": "1.4.2",
+  "version": "1.5.0",
   "default_locale": "en",
   "description": "__MSG_extDescription__",
   "browser_specific_settings": {
@@ -18,7 +18,12 @@
   },
   "permissions": [
     "storage",
-    "menus"
+    "menus",
+    "scripting",
+    "activeTab"
+  ],
+  "optional_host_permissions": [
+    "*://*/*"
   ],
   "background": {
     "scripts": [
@@ -27,19 +32,6 @@
       "background.js"
     ]
   },
-  "content_scripts": [
-    {
-      "matches": [
-        "<all_urls>"
-      ],
-      "js": [
-        "content.js"
-      ],
-      "all_frames": true,
-      "match_about_blank": true,
-      "run_at": "document_idle"
-    }
-  ],
   "options_ui": {
     "page": "options/options.html",
     "open_in_tab": true

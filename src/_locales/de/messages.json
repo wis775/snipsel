@@ -105,5 +105,35 @@
   },
   "optTryRich": {
     "message": "Rich-Text-Feld (wie der visuelle Editor in Jira):"
+  },
+  "optSitesTitle": {
+    "message": "Websites"
+  },
+  "optSitesHint": {
+    "message": "Snipsel läuft nur auf Websites, die du hier freigibst. Dort funktioniert das Tippen von ;. Firefox fragt bei jeder Seite einmal nach. Das Kontextmenü funktioniert überall."
+  },
+  "optSitesPh": {
+    "message": "z. B. jira.firma.at"
+  },
+  "optSitesAdd": {
+    "message": "Freigeben"
+  },
+  "optSitesAll": {
+    "message": "Alle Websites freigeben"
+  },
+  "optSitesAllLabel": {
+    "message": "Alle Websites"
+  },
+  "optSitesRemove": {
+    "message": "Entfernen"
+  },
+  "optSitesNone": {
+    "message": "Noch keine Website freigegeben."
+  },
+  "optSitesInvalid": {
+    "message": "Bitte eine Domain eingeben, z. B. jira.firma.at oder *.firma.at."
+  },
+  "optSitesGranted": {
+    "message": "Website freigegeben"
   }
 }
