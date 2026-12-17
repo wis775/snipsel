@@ -67,11 +67,11 @@ document.getElementById("add").addEventListener("click", () => {
 });
 
 document.getElementById("export").addEventListener("click", () => {
-  const data = JSON.stringify({ format: "textbausteine", version: 1, templates }, null, 2);
+  const data = JSON.stringify({ format: "snipsel", version: 1, templates }, null, 2);
   const url = URL.createObjectURL(new Blob([data], { type: "application/json" }));
   const a = document.createElement("a");
   a.href = url;
-  a.download = `textbausteine-${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = `snipsel-${new Date().toISOString().slice(0, 10)}.json`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 });

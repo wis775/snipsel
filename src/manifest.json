@@ -1,11 +1,11 @@
 {
   "manifest_version": 3,
-  "name": "Textbausteine",
-  "version": "1.1.1",
+  "name": "Snipsel",
+  "version": "1.2.0",
   "description": "Schnelles Einfügen von Textbausteinen per Kürzel (z. B. ;story) oder Kontextmenü.",
   "browser_specific_settings": {
     "gecko": {
-      "id": "textbausteine@local",
+      "id": "snipsel@local",
       "strict_min_version": "128.0"
     }
   },
@@ -27,7 +27,7 @@
     "open_in_tab": true
   },
   "action": {
-    "default_title": "Textbausteine verwalten",
+    "default_title": "Snipsel – Bausteine verwalten",
     "default_icon": "icons/icon.svg"
   },
   "icons": {

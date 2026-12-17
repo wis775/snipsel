@@ -1,37 +1,102 @@
-# Textbausteine (Firefox)
+<p align="center">
+  <img src="src/icons/icon.svg" width="72" alt="">
+</p>
 
-Schlanke Firefox-Erweiterung zum schnellen Einfügen von Textbausteinen, z. B. in Jira.
+<h1 align="center">Snipsel</h1>
 
-- **Auswahlliste:** `;` tippen öffnet eine Liste passender Bausteine, die beim Weitertippen filtert (nach Kürzel oder Name). ↑↓ wählen, Enter/Tab übernehmen, Esc schließen. Eingefügt wird erst nach dem Übernehmen.
-- **Kontextmenü:** Rechtsklick in ein Textfeld → „Textbaustein einfügen“.
-- **Settings-Seite:** Klick auf das Symbol in der Toolbar oder `about:addons` → Textbausteine → Einstellungen.
-- **Export/Import:** als JSON-Datei auf der Settings-Seite.
+<p align="center">
+  <strong>Tiny text snippets for Firefox. Type <code>;</code>, pick, done.</strong><br>
+  Built for Jira comments, user stories and backlog grooming, works in any text field.
+</p>
 
-Keine Abhängigkeiten, kein Build-Schritt, keine Daten verlassen den Browser (`storage.local`).
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License"></a>
+  <img src="https://img.shields.io/badge/Firefox-128%2B-FF7139?logo=firefoxbrowser&logoColor=white" alt="Firefox 128+">
+  <img src="https://img.shields.io/badge/dependencies-0-brightgreen.svg" alt="No dependencies">
+</p>
 
-## Testen (temporär)
+---
 
-1. `about:debugging#/runtime/this-firefox` öffnen
-2. „Temporäres Add-on laden …“ → `src/manifest.json` (oder die `.xpi`) wählen
+## Why
 
-Temporäre Add-ons verschwinden beim Neustart von Firefox.
+Most text expanders do everything: folders, variables, sync, cloud accounts. Snipsel does one thing:
+put your recurring text blocks into a text field, quickly. About 500 lines of plain JavaScript, no build step,
+no tracking, no account.
 
-## Dauerhaft installieren
+## Features
 
-Firefox installiert dauerhaft nur signierte Add-ons. Kostenlos geht das über
-[addons.mozilla.org](https://addons.mozilla.org/developers/) als **nicht gelistetes** Add-on
-(nicht öffentlich sichtbar):
+- **Autocomplete on `;`** — a small list opens at the cursor and filters as you type, by shortcut or name.
+  <kbd>↑</kbd> <kbd>↓</kbd> to choose, <kbd>Enter</kbd> or <kbd>Tab</kbd> to insert, <kbd>Esc</kbd> to close.
+  Nothing is inserted until you confirm.
+- **Context menu** — right-click any text field → *Textbaustein einfügen*.
+- **Works where you type** — plain text fields, textareas and rich-text editors (e.g. Jira's visual editor).
+- **Simple settings page** — add, edit and delete snippets, saved automatically.
+- **Export / import** as JSON, for backups or moving to another machine.
+- **Follows your theme** — light and dark, using the same system colors as Firefox's own menus.
+- **Private** — snippets stay in your browser (`storage.local`). No network requests.
 
-```sh
-npx web-ext sign --source-dir src --channel unlisted --api-key <JWT-Issuer> --api-secret <JWT-Secret>
+<p align="center">
+  <img src="docs/autocomplete.png" alt="Autocomplete list after typing ;" width="320">
+  &nbsp;&nbsp;
+  <img src="docs/context-menu.png" alt="Context menu with snippets" width="480">
+</p>
+
+## Install
+
+**From addons.mozilla.org:** *coming soon*
+
+**Manually (for testing):**
+
+1. Download the latest `.xpi` from [Releases](../../releases)
+2. Open `about:debugging#/runtime/this-firefox`
+3. Click *Load Temporary Add-on…* and choose the `.xpi`
+
+Temporary add-ons are removed when Firefox restarts. For permanent use, install the signed version.
+
+## Usage
+
+1. Click the toolbar icon to open the settings page.
+2. Create snippets with a **name** (e.g. *User Story*) and a **shortcut** (e.g. `;story`).
+3. In any text field type `;` and pick a snippet, or right-click and choose one.
+
+Three starter snippets are included: User Story, Backlog Grooming and Feature Planning.
+Replace them with your own.
+
+> **Tip for Jira:** in the *Text* editor mode, wiki markup such as `h3.` or `*bold*` in your snippets is
+> rendered by Jira. In the *Visual* mode the text is inserted as-is with line breaks.
+
+### Export format
+
+```json
+{
+  "format": "snipsel",
+  "version": 1,
+  "templates": [
+    { "name": "User Story", "trigger": ";story", "text": "As a …\nI want …\nso that …" }
+  ]
+}
 ```
 
-Die erzeugte `.xpi` per Drag & Drop in Firefox ziehen.
+On import you can replace all snippets or merge (snippets with the same shortcut are overwritten).
 
-## Hinweise
+## Development
 
-- Im visuellen Editor von Jira wird der Text mit Zeilenumbrüchen eingefügt, im Textmodus 1:1 (Jira-Wiki-Markup funktioniert dort).
+No tooling required. The extension lives in [`src/`](src):
 
-## Lizenz
+| File | Purpose |
+|---|---|
+| `manifest.json` | Manifest V3, permissions: `storage`, `menus` |
+| `content.js` | Autocomplete list and insertion into text fields |
+| `background.js` | Context menu |
+| `options/` | Settings page |
+| `defaults.js` | Starter snippets |
 
-MIT
+Load `src/manifest.json` via `about:debugging` and reload after changes.
+To package: `cd src && zip -r ../snipsel.xpi .`
+To sign for permanent installation: `npx web-ext sign --source-dir src --channel unlisted`.
+
+Issues and pull requests are welcome.
+
+## License
+
+[MIT](LICENSE)
