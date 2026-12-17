@@ -72,3 +72,18 @@ jobs:
           SIGNED=$(ls signed/*.xpi | head -n1)
           cp "$SIGNED" "dist/snipsel-${{ steps.version.outputs.version }}-signed.xpi"
           gh release upload "${{ steps.version.outputs.tag }}" "dist/snipsel-${{ steps.version.outputs.version }}-signed.xpi"
+
+      - name: updates.json aktualisieren (automatische Updates in Firefox)
+        if: steps.exists.outputs.exists == 'false' && env.HAS_AMO_KEYS == 'true'
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          LINK="https://github.com/${{ github.repository }}/releases/download/v$VERSION/snipsel-$VERSION-signed.xpi"
+          ID=$(jq -r .browser_specific_settings.gecko.id src/manifest.json)
+          jq --arg id "$ID" --arg v "$VERSION" --arg l "$LINK" \
+            '.addons[$id].updates = ((.addons[$id].updates // []) | map(select(.version != $v)) + [{version: $v, update_link: $l}])' \
+            updates.json > updates.tmp && mv updates.tmp updates.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add updates.json
+          git commit -m "updates.json: v$VERSION"
+          git push origin HEAD:main
