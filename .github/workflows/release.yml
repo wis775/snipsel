@@ -1,0 +1,53 @@
+name: Release
+
+# Baut nach jedem Merge auf main die .xpi und legt ein GitHub-Release an,
+# sofern es für die Version aus src/manifest.json noch keins gibt.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Version aus manifest.json lesen
+        id: version
+        run: |
+          VERSION=$(jq -r .version src/manifest.json)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Prüfen, ob das Release schon existiert
+        id: exists
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "${{ steps.version.outputs.tag }}" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::Release ${{ steps.version.outputs.tag }} existiert schon. Für ein neues Release die Version in src/manifest.json erhöhen."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: .xpi bauen
+        if: steps.exists.outputs.exists == 'false'
+        run: |
+          mkdir -p dist
+          cd src && zip -qr "../dist/snipsel-${{ steps.version.outputs.version }}.xpi" .
+
+      - name: Release anlegen
+        if: steps.exists.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ steps.version.outputs.tag }}" \
+            "dist/snipsel-${{ steps.version.outputs.version }}.xpi" \
+            --title "Snipsel ${{ steps.version.outputs.version }}" \
+            --generate-notes \
+            --target "${{ github.sha }}"
