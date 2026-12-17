@@ -2,7 +2,7 @@
 
 Schlanke Firefox-Erweiterung zum schnellen Einfügen von Textbausteinen, z. B. in Jira.
 
-- **Kürzel:** `;story` tippen, der Baustein ersetzt das Kürzel sofort.
+- **Auswahlliste:** `;` tippen öffnet eine Liste passender Bausteine, die beim Weitertippen filtert (nach Kürzel oder Name). ↑↓ wählen, Enter/Tab übernehmen, Esc schließen. Eingefügt wird erst nach dem Übernehmen.
 - **Kontextmenü:** Rechtsklick in ein Textfeld → „Textbaustein einfügen“.
 - **Settings-Seite:** Klick auf das Symbol in der Toolbar oder `about:addons` → Textbausteine → Einstellungen.
 - **Export/Import:** als JSON-Datei auf der Settings-Seite.
@@ -30,7 +30,6 @@ Die erzeugte `.xpi` per Drag & Drop in Firefox ziehen.
 
 ## Hinweise
 
-- Kürzel lösen sofort aus, sobald sie fertig getippt sind. Daher sollte kein Kürzel der Anfang eines anderen sein (die Settings-Seite warnt).
 - Im visuellen Editor von Jira wird der Text mit Zeilenumbrüchen eingefügt, im Textmodus 1:1 (Jira-Wiki-Markup funktioniert dort).
 
 ## Lizenz

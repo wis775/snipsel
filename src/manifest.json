@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Textbausteine",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Schnelles Einfügen von Textbausteinen per Kürzel (z. B. ;story) oder Kontextmenü.",
   "browser_specific_settings": {
     "gecko": {

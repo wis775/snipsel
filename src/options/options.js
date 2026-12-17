@@ -30,8 +30,6 @@ function warnings() {
     if (t.trigger) {
       if (/\s/.test(t.trigger)) msgs.push("Das Kürzel darf keine Leerzeichen enthalten.");
       if (templates.some((o, j) => j !== i && o.trigger === t.trigger)) msgs.push("Dieses Kürzel ist doppelt vergeben.");
-      const longer = templates.find((o, j) => j !== i && o.trigger && o.trigger !== t.trigger && o.trigger.startsWith(t.trigger));
-      if (longer) msgs.push(`„${t.trigger}“ löst schon aus, bevor „${longer.trigger}“ fertig getippt ist.`);
     }
     sections[i].querySelector(".warn").textContent = msgs.join(" ");
   });

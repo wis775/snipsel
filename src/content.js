@@ -1,5 +1,6 @@
-// Ersetzt Kürzel (z. B. ";story") beim Tippen durch den Textbaustein
-// und fügt Bausteine aus dem Kontextmenü ein.
+// Zeigt beim Tippen eines Kürzels (z. B. ";st") eine Auswahlliste passender
+// Textbausteine. Übernehmen mit Enter/Tab oder Klick, Esc schließt.
+// Außerdem: Einfügen aus dem Kontextmenü.
 (() => {
   if (window.__textbausteineLoaded) return;
   window.__textbausteineLoaded = true;
@@ -14,6 +15,8 @@
     if (area === "local" && changes.templates) templates = changes.templates.newValue || [];
   });
 
+  // ---------- Hilfsfunktionen ----------
+
   function isTextField(el) {
     if (!el) return false;
     if (el.tagName === "TEXTAREA") return true;
@@ -23,23 +26,19 @@
     return false;
   }
 
-  function editableRoot(el) {
+  function editableRoot(node) {
+    let el = node;
     while (el && el.nodeType !== Node.ELEMENT_NODE) el = el.parentNode;
     return el && el.isContentEditable ? el : null;
   }
 
-  function findTemplate(textBeforeCaret) {
-    let best = null;
-    for (const t of templates) {
-      if (t.trigger && textBeforeCaret.endsWith(t.trigger)) {
-        if (!best || t.trigger.length > best.trigger.length) best = t;
-      }
-    }
-    return best;
-  }
-
   function escapeHtml(s) {
     return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function withGuard(fn) {
+    inserting = true;
+    try { fn(); } finally { inserting = false; }
   }
 
   // Textarea / Input: Bereich [start, end) durch text ersetzen.
@@ -77,43 +76,222 @@
     }
   }
 
-  function withGuard(fn) {
-    inserting = true;
-    try { fn(); } finally { inserting = false; }
+  // Kandidaten zum getippten Wort: Kürzel beginnt damit, oder Name enthält den Rest.
+  function matches(token) {
+    if (!token) return [];
+    const prefixChars = new Set(templates.filter((t) => t.trigger).map((t) => t.trigger[0]));
+    if (!prefixChars.has(token[0])) return [];
+    const q = token.toLowerCase();
+    const rest = q.slice(1);
+    return templates.filter((t) => {
+      const trig = (t.trigger || "").toLowerCase();
+      if (trig && trig.startsWith(q)) return true;
+      return trig[0] === q[0] && rest && (t.name || "").toLowerCase().includes(rest);
+    });
   }
 
+  // Pixelposition des Cursors in einem Textfeld (Spiegel-Element).
+  function caretRectInField(el) {
+    const doc = el.ownerDocument;
+    const cs = doc.defaultView.getComputedStyle(el);
+    const mirror = doc.createElement("div");
+    const props = ["boxSizing", "width", "height", "overflowX", "overflowY", "borderTopWidth", "borderRightWidth",
+      "borderBottomWidth", "borderLeftWidth", "paddingTop", "paddingRight", "paddingBottom", "paddingLeft",
+      "fontStyle", "fontVariant", "fontWeight", "fontStretch", "fontSize", "lineHeight", "fontFamily",
+      "textAlign", "textTransform", "textIndent", "letterSpacing", "wordSpacing", "tabSize"];
+    for (const p of props) mirror.style[p] = cs[p];
+    mirror.style.position = "absolute";
+    mirror.style.visibility = "hidden";
+    mirror.style.top = "0";
+    mirror.style.left = "-9999px";
+    mirror.style.whiteSpace = el.tagName === "TEXTAREA" ? "pre-wrap" : "pre";
+    mirror.style.wordWrap = "break-word";
+    mirror.textContent = el.value.slice(0, el.selectionStart);
+    const marker = doc.createElement("span");
+    marker.textContent = "\u200b";
+    mirror.appendChild(marker);
+    doc.body.appendChild(mirror);
+    const r = el.getBoundingClientRect();
+    const top = r.top + marker.offsetTop - el.scrollTop;
+    const left = r.left + marker.offsetLeft - el.scrollLeft;
+    const lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.3;
+    mirror.remove();
+    return { left, top, bottom: top + lh };
+  }
+
+  // ---------- Auswahlliste ----------
+
+  const popup = {
+    host: null, list: null, items: [], index: 0, ctx: null,
+
+    ensure() {
+      if (this.host && this.host.isConnected) return;
+      this.host = document.createElement("div");
+      this.host.style.cssText = "position:fixed;z-index:2147483647;top:0;left:0;display:none;";
+      const root = this.host.attachShadow({ mode: "closed" });
+      root.innerHTML = `
+        <style>
+          :host { color-scheme: light dark; }
+          .box { --bg:#fff; --fg:#1f2937; --muted:#6b7280; --sel:#2563eb; --selfg:#fff; --border:#d1d5db;
+                 font: 13px/1.3 system-ui, sans-serif; background: var(--bg); color: var(--fg);
+                 border: 1px solid var(--border); border-radius: 6px; box-shadow: 0 6px 20px rgba(0,0,0,.18);
+                 min-width: 220px; max-width: 360px; max-height: 260px; overflow-y: auto; padding: 4px; }
+          @media (prefers-color-scheme: dark) {
+            .box { --bg:#2b2a33; --fg:#e5e7eb; --muted:#9ca3af; --sel:#3b82f6; --border:#4b4a55; }
+          }
+          .item { display: flex; justify-content: space-between; gap: 12px; padding: 5px 8px; border-radius: 4px; cursor: pointer; }
+          .item .trig { font-family: ui-monospace, monospace; color: var(--muted); }
+          .item.active { background: var(--sel); color: var(--selfg); }
+          .item.active .trig { color: var(--selfg); }
+          .foot { color: var(--muted); font-size: 11px; padding: 4px 8px 2px; border-top: 1px solid var(--border); margin-top: 4px; }
+        </style>
+        <div class="box"><div class="list"></div><div class="foot">↑↓ wählen · Enter/Tab übernehmen · Esc schließen</div></div>`;
+      this.list = root.querySelector(".list");
+      // mousedown statt click, damit das Textfeld den Fokus behält
+      this.list.addEventListener("mousedown", (e) => {
+        const item = e.composedPath().find((n) => n.classList && n.classList.contains("item"));
+        if (!item) return;
+        e.preventDefault();
+        this.index = Number(item.dataset.i);
+        this.accept();
+      });
+      (document.body || document.documentElement).appendChild(this.host);
+    },
+
+    get open() { return !!(this.host && this.host.style.display !== "none"); },
+
+    show(items, ctx, rect) {
+      this.ensure();
+      this.items = items;
+      this.ctx = ctx;
+      this.index = 0;
+      this.render();
+      this.host.style.display = "block";
+      const vw = document.documentElement.clientWidth;
+      const vh = document.documentElement.clientHeight;
+      const w = this.host.offsetWidth, h = this.host.offsetHeight;
+      let top = rect.bottom + 4;
+      if (top + h > vh && rect.top - h - 4 > 0) top = rect.top - h - 4;
+      this.host.style.top = Math.max(0, top) + "px";
+      this.host.style.left = Math.max(0, Math.min(rect.left, vw - w - 4)) + "px";
+    },
+
+    render() {
+      this.list.textContent = "";
+      this.items.forEach((t, i) => {
+        const d = document.createElement("div");
+        d.className = "item" + (i === this.index ? " active" : "");
+        d.dataset.i = i;
+        const n = document.createElement("span");
+        n.textContent = t.name || t.trigger;
+        const k = document.createElement("span");
+        k.className = "trig";
+        k.textContent = t.trigger || "";
+        d.append(n, k);
+        this.list.appendChild(d);
+      });
+      const active = this.list.children[this.index];
+      if (active) active.scrollIntoView({ block: "nearest" });
+    },
+
+    move(delta) {
+      this.index = (this.index + delta + this.items.length) % this.items.length;
+      this.render();
+    },
+
+    hide() {
+      if (this.host) this.host.style.display = "none";
+      this.ctx = null;
+    },
+
+    accept() {
+      const t = this.items[this.index];
+      const ctx = this.ctx;
+      this.hide();
+      if (!t || !ctx) return;
+      withGuard(() => {
+        if (ctx.kind === "field") {
+          insertIntoField(ctx.el, t.text, ctx.start, ctx.end);
+        } else {
+          const sel = ctx.doc.getSelection();
+          const range = ctx.doc.createRange();
+          range.setStart(ctx.node, ctx.start);
+          range.setEnd(ctx.node, ctx.end);
+          sel.removeAllRanges();
+          sel.addRange(range);
+          insertIntoEditable(ctx.doc, t.text);
+        }
+      });
+    }
+  };
+
+  // ---------- Ereignisse ----------
+
   document.addEventListener("input", (e) => {
-    if (inserting || e.isComposing || !templates.length) return;
+    if (inserting || e.isComposing) return;
+    if (!templates.length) { popup.hide(); return; }
     const el = e.target;
 
     if (isTextField(el)) {
       const pos = el.selectionStart;
-      if (pos == null || pos !== el.selectionEnd) return;
-      const t = findTemplate(el.value.slice(0, pos));
-      if (t) withGuard(() => insertIntoField(el, t.text, pos - t.trigger.length, pos));
+      if (pos == null || pos !== el.selectionEnd) { popup.hide(); return; }
+      const token = (el.value.slice(0, pos).match(/\S+$/) || [""])[0];
+      const items = matches(token);
+      if (!items.length) { popup.hide(); return; }
+      popup.show(items, { kind: "field", el, start: pos - token.length, end: pos }, caretRectInField(el));
       return;
     }
 
-    const doc = el.ownerDocument || document;
-    const sel = doc.getSelection();
-    if (!sel || !sel.isCollapsed || !sel.rangeCount) return;
+    const sel = document.getSelection();
+    if (!sel || !sel.isCollapsed || !sel.rangeCount) { popup.hide(); return; }
     const node = sel.anchorNode;
-    if (!node || node.nodeType !== Node.TEXT_NODE || !editableRoot(node)) return;
+    if (!node || node.nodeType !== Node.TEXT_NODE || !editableRoot(node)) { popup.hide(); return; }
     const offset = sel.anchorOffset;
-    const t = findTemplate(node.data.slice(0, offset));
-    if (!t) return;
-    withGuard(() => {
-      const range = doc.createRange();
-      range.setStart(node, offset - t.trigger.length);
-      range.setEnd(node, offset);
-      sel.removeAllRanges();
-      sel.addRange(range);
-      insertIntoEditable(doc, t.text);
-    });
+    const token = (node.data.slice(0, offset).match(/[^\s\u00a0]+$/) || [""])[0];
+    const items = matches(token);
+    if (!items.length) { popup.hide(); return; }
+    let r = sel.getRangeAt(0).getBoundingClientRect();
+    if (!r.width && !r.height && !r.top && !r.left) r = node.parentElement.getBoundingClientRect();
+    popup.show(items, { kind: "editable", doc: document, node, start: offset - token.length, end: offset },
+      { left: r.left, top: r.top, bottom: r.bottom });
   }, true);
+
+  // Tasten abfangen, bevor die Seite (z. B. Jira) sie verarbeitet.
+  window.addEventListener("keydown", (e) => {
+    if (!popup.open) return;
+    let handled = true;
+    switch (e.key) {
+      case "ArrowDown": popup.move(1); break;
+      case "ArrowUp": popup.move(-1); break;
+      case "Enter":
+      case "Tab": popup.accept(); break;
+      case "Escape": popup.hide(); break;
+      default:
+        handled = false;
+        if (["ArrowLeft", "ArrowRight", "Home", "End", "PageUp", "PageDown"].includes(e.key)) popup.hide();
+    }
+    if (handled) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+  }, true);
+
+  window.addEventListener("mousedown", (e) => {
+    if (popup.open && e.target !== popup.host) popup.hide();
+  }, true);
+  window.addEventListener("blur", () => popup.hide());
+  document.addEventListener("focusout", () => setTimeout(() => {
+    if (popup.open && popup.ctx && popup.ctx.kind === "field" && document.activeElement !== popup.ctx.el) popup.hide();
+  }, 0), true);
+  window.addEventListener("scroll", (e) => {
+    if (popup.open && !(popup.ctx && e.target === popup.ctx.el)) popup.hide();
+  }, true);
+
+  // ---------- Kontextmenü ----------
 
   browser.runtime.onMessage.addListener((msg) => {
     if (!msg || msg.type !== "insert") return;
+    popup.hide();
     const el = document.activeElement;
     if (isTextField(el)) {
       withGuard(() => insertIntoField(el, msg.text, el.selectionStart, el.selectionEnd));
