@@ -27,8 +27,8 @@ jobs:
         run: |
           diff <(jq -r 'keys[]' src/_locales/en/messages.json) <(jq -r 'keys[]' src/_locales/de/messages.json)
 
-      - name: AMO-Prüfung (web-ext lint)
-        run: npx --yes web-ext@8 lint --source-dir src --warnings-as-errors=false
+      - name: AMO-Prüfung (web-ext lint, self-hosted wegen update_url)
+        run: npx --yes web-ext@8 lint --source-dir src --self-hosted --warnings-as-errors=false
 
       - name: Version erhöht?
         run: |
