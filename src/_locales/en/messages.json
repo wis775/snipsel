@@ -135,5 +135,35 @@
   },
   "optSitesGranted": {
     "message": "Website allowed"
+  },
+  "welTitle": {
+    "message": "Welcome to Snipsel 👋"
+  },
+  "welIntro": {
+    "message": "A few quick steps and your snippets are ready to use."
+  },
+  "welStep1": {
+    "message": "Allow your website, e.g. your Jira. Only there does typing ; open the snippet list."
+  },
+  "welStep1Btn": {
+    "message": "Allow website"
+  },
+  "welStep1Done": {
+    "message": "Done: at least one website is allowed."
+  },
+  "welStep2": {
+    "message": "Try it: type ; in the test field and pick a snippet with Enter."
+  },
+  "welStep2Btn": {
+    "message": "Try it"
+  },
+  "welStep3": {
+    "message": "Right-click any text field → “Insert snippet”. This works on every website, even without allowing it."
+  },
+  "welStep4": {
+    "message": "Adjust the starter snippets below to your needs, or add your own."
+  },
+  "welDone": {
+    "message": "Got it"
   }
 }

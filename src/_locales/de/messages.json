@@ -135,5 +135,35 @@
   },
   "optSitesGranted": {
     "message": "Website freigegeben"
+  },
+  "welTitle": {
+    "message": "Willkommen bei Snipsel 👋"
+  },
+  "welIntro": {
+    "message": "Ein paar kurze Schritte, dann sind deine Bausteine einsatzbereit."
+  },
+  "welStep1": {
+    "message": "Gib deine Website frei, z. B. dein Jira. Nur dort öffnet das Tippen von ; die Bausteinliste."
+  },
+  "welStep1Btn": {
+    "message": "Website freigeben"
+  },
+  "welStep1Done": {
+    "message": "Erledigt: Mindestens eine Website ist freigegeben."
+  },
+  "welStep2": {
+    "message": "Probier es aus: Tippe ; ins Testfeld und übernimm einen Baustein mit Enter."
+  },
+  "welStep2Btn": {
+    "message": "Ausprobieren"
+  },
+  "welStep3": {
+    "message": "Rechtsklick in ein Textfeld → „Textbaustein einfügen“. Das klappt auf jeder Website, auch ohne Freigabe."
+  },
+  "welStep4": {
+    "message": "Passe die Startbausteine unten an oder lege eigene an."
+  },
+  "welDone": {
+    "message": "Alles klar"
   }
 }

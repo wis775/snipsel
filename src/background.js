@@ -109,9 +109,13 @@ browser.permissions.onRemoved.addListener(() => syncContentScripts());
 // Hintergrundseite (Event-Page) startet: Registrierung immer frisch aufbauen.
 syncContentScripts();
 
-browser.runtime.onInstalled.addListener(async () => {
+browser.runtime.onInstalled.addListener(async ({ reason }) => {
   await ensureDefaults();
   await rebuildMenus();
+  // Erstinstallation: Einstellungen mit Willkommensbereich öffnen (nicht bei Updates).
+  if (reason === "install") {
+    browser.tabs.create({ url: browser.runtime.getURL("options/options.html#welcome") });
+  }
 });
 browser.runtime.onStartup.addListener(rebuildMenus);
 browser.storage.onChanged.addListener((changes, area) => {
