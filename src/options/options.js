@@ -152,6 +152,7 @@ async function renderSites() {
     siteList.appendChild(li);
   }
   siteNone.hidden = list.length > 0;
+  document.getElementById("wel-step1").classList.toggle("granted", list.length > 0);
 }
 
 // permissions.request muss direkt im Klick-Handler (vor jedem await) aufgerufen werden.
@@ -177,6 +178,28 @@ document.getElementById("site-all").addEventListener("click", () => {
 });
 browser.permissions.onAdded.addListener(renderSites);
 browser.permissions.onRemoved.addListener(renderSites);
+
+// ---------- Willkommen (nach der Erstinstallation, Aufruf mit #welcome) ----------
+const welcome = document.getElementById("welcome");
+welcome.hidden = location.hash !== "#welcome";
+
+function spotlight(section, field) {
+  section.scrollIntoView({ behavior: "smooth", block: "center" });
+  section.classList.remove("highlight");
+  void section.offsetWidth; // Animation neu starten
+  section.classList.add("highlight");
+  field.focus({ preventScroll: true });
+}
+document.getElementById("wel-sites").addEventListener("click", () => {
+  spotlight(document.querySelector(".sites"), siteInput);
+});
+document.getElementById("wel-try").addEventListener("click", () => {
+  spotlight(document.querySelector(".try"), document.getElementById("try"));
+});
+document.getElementById("wel-close").addEventListener("click", () => {
+  welcome.hidden = true;
+  history.replaceState(null, "", location.pathname);
+});
 
 function translatePage(root = document) {
   root.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = I18N.t(el.dataset.i18n); });
