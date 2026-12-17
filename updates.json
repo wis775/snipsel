@@ -1,0 +1,12 @@
+{
+  "addons": {
+    "snipsel@local": {
+      "updates": [
+        {
+          "version": "1.4.1",
+          "update_link": "https://github.com/wis775/snipsel/releases/download/v1.4.1/snipsel-1.4.1-signed.xpi"
+        }
+      ]
+    }
+  }
+}

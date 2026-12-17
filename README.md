@@ -46,7 +46,7 @@ no tracking, no account.
 
 **Signed (permanent):** download `snipsel-<version>-signed.xpi` from the latest [release](../../releases/latest)
 and drag it into Firefox (or open it via *about:addons* → ⚙ → *Install Add-on From File…*).
-Firefox updates are not automatic: install the newer signed file when a new release comes out.
+Snipsel updates itself: Firefox checks [`updates.json`](updates.json) regularly and installs new signed releases (from 1.4.2 on).
 
 **Temporary (for testing):** open `about:debugging#/runtime/this-firefox`, click *Load Temporary Add-on…*
 and choose the unsigned `.xpi` or `src/manifest.json`. Temporary add-ons are removed when Firefox restarts.
@@ -101,7 +101,8 @@ To package: `cd src && zip -r ../snipsel.xpi .`
 Releases are automatic. Bump `version` in `src/manifest.json` in your pull request; after the merge
 to `main`, GitHub Actions builds the `.xpi`, publishes the release `v<version>` and, if the repository secrets
 `AMO_JWT_ISSUER` and `AMO_JWT_SECRET` ([AMO API keys](https://addons.mozilla.org/developers/addon/api/key/)) are set,
-adds a Mozilla-signed `snipsel-<version>-signed.xpi` (unlisted channel).
+adds a Mozilla-signed `snipsel-<version>-signed.xpi` (unlisted channel) and registers it in `updates.json`,
+so installed copies update automatically.
 Every pull request is checked (syntax, JSON, translations) and gets the built `.xpi` as an artifact.
 
 Issues and pull requests are welcome.
