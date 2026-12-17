@@ -2,6 +2,8 @@ name: Release
 
 # Baut nach jedem Merge auf main die .xpi und legt ein GitHub-Release an,
 # sofern es für die Version aus src/manifest.json noch keins gibt.
+# Sind die Secrets AMO_JWT_ISSUER und AMO_JWT_SECRET gesetzt, wird die .xpi
+# zusätzlich von Mozilla als "nicht gelistet" signiert und ans Release gehängt.
 on:
   push:
     branches: [main]
@@ -13,6 +15,8 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    env:
+      HAS_AMO_KEYS: ${{ secrets.AMO_JWT_ISSUER != '' && secrets.AMO_JWT_SECRET != '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -51,3 +55,20 @@ jobs:
             --title "Snipsel ${{ steps.version.outputs.version }}" \
             --generate-notes \
             --target "${{ github.sha }}"
+
+      - name: Bei AMO signieren (nicht gelistet)
+        if: steps.exists.outputs.exists == 'false' && env.HAS_AMO_KEYS == 'true'
+        env:
+          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          npx --yes web-ext@8 sign \
+            --source-dir src \
+            --artifacts-dir signed \
+            --channel unlisted \
+            --api-key "$AMO_JWT_ISSUER" \
+            --api-secret "$AMO_JWT_SECRET"
+          SIGNED=$(ls signed/*.xpi | head -n1)
+          cp "$SIGNED" "dist/snipsel-${{ steps.version.outputs.version }}-signed.xpi"
+          gh release upload "${{ steps.version.outputs.tag }}" "dist/snipsel-${{ steps.version.outputs.version }}-signed.xpi"
