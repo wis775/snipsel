@@ -35,6 +35,8 @@ no tracking, no account.
 - **English and German** — follows your browser language, or pick one on the settings page.
 - **Follows your theme** — light and dark, using the same system colors as Firefox's own menus.
 - **Private** — snippets stay in your browser (`storage.local`). No network requests.
+- **Minimal permissions** — no access to any website at install. You allow the sites where `;` should work
+  (e.g. your Jira) on the settings page. The context menu works on every site without extra permissions.
 
 <p align="center">
   <img src="docs/autocomplete.png" alt="Autocomplete list after typing ;" width="320">
@@ -57,7 +59,9 @@ Requires Firefox 140 or newer.
 
 1. Click the toolbar icon to open the settings page.
 2. Create snippets with a **name** (e.g. *User Story*) and a **shortcut** (e.g. `;story`).
-3. In any text field type `;` and pick a snippet, or right-click and choose one.
+3. Under **Websites**, allow the sites where you want to use `;` (e.g. `jira.example.com`, or `*.example.com`
+   for all subdomains). Firefox asks you to confirm each one. Remove a site there or in *about:addons* → Snipsel → *Permissions*.
+4. In a text field on an allowed site type `;` and pick a snippet, or right-click any text field and choose one.
 
 Three starter snippets are included: User Story, Backlog Grooming and Feature Planning.
 Replace them with your own.

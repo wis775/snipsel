@@ -22,6 +22,18 @@
     </div>
   </header>
   <p class="hint" data-i18n="optHint"></p>
+  <section class="sites" data-snipsel-off>
+    <h2 data-i18n="optSitesTitle"></h2>
+    <p class="hint small" data-i18n="optSitesHint"></p>
+    <form id="site-form" class="site-add">
+      <input id="site-input" data-i18n-placeholder="optSitesPh" autocomplete="off">
+      <button type="submit" data-i18n="optSitesAdd"></button>
+      <button type="button" id="site-all" data-i18n="optSitesAll"></button>
+    </form>
+    <div class="warn" id="site-warn"></div>
+    <ul id="site-list"></ul>
+    <p class="hint small" id="site-none" data-i18n="optSitesNone"></p>
+  </section>
   <section class="try">
     <h2 data-i18n="optTryTitle"></h2>
     <textarea id="try" rows="5" data-i18n-placeholder="optTryPh"></textarea>

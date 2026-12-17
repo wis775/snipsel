@@ -105,6 +105,79 @@ document.getElementById("import").addEventListener("change", async (e) => {
   }
 });
 
+// ---------- Freigegebene Websites ----------
+const siteForm = document.getElementById("site-form");
+const siteInput = document.getElementById("site-input");
+const siteWarn = document.getElementById("site-warn");
+const siteList = document.getElementById("site-list");
+const siteNone = document.getElementById("site-none");
+const ALL_SITES = ["*://*/*"];
+
+// "jira.firma.at", "https://jira.firma.at/browse/X" oder "*.firma.at" -> Match-Pattern
+function toPattern(input) {
+  let s = input.trim().toLowerCase();
+  if (!s) return null;
+  let scheme = "*";
+  const m = s.match(/^(https?):\/\/(.*)$/);
+  if (m) { scheme = m[1]; s = m[2]; }
+  const host = s.split(/[/?#]/)[0].replace(/:\d+$/, "");
+  if (!/^(\*\.)?[a-z0-9-]+(\.[a-z0-9-]+)*$/.test(host)) return null;
+  return `${scheme}://${host}/*`;
+}
+
+function siteLabel(origin) {
+  if (origin === "<all_urls>" || origin === "*://*/*") return I18N.t("optSitesAllLabel");
+  const m = origin.match(/^(\*|https?):\/\/([^/]+)\//);
+  if (!m) return origin;
+  return m[1] === "*" ? m[2] : `${m[1]}://${m[2]}`;
+}
+
+async function renderSites() {
+  const { origins } = await browser.permissions.getAll();
+  const list = (origins || []).filter((o) => /^(\*|https?):\/\//.test(o) || o === "<all_urls>");
+  siteList.textContent = "";
+  for (const origin of list) {
+    const li = document.createElement("li");
+    const label = document.createElement("span");
+    label.textContent = siteLabel(origin);
+    label.title = origin;
+    const del = document.createElement("button");
+    del.className = "del";
+    del.textContent = I18N.t("optSitesRemove");
+    del.addEventListener("click", async () => {
+      await browser.permissions.remove({ origins: [origin] });
+      renderSites();
+    });
+    li.append(label, del);
+    siteList.appendChild(li);
+  }
+  siteNone.hidden = list.length > 0;
+}
+
+// permissions.request muss direkt im Klick-Handler (vor jedem await) aufgerufen werden.
+function requestSites(origins) {
+  browser.permissions.request({ origins }).then((ok) => {
+    if (ok) {
+      siteInput.value = "";
+      flash(I18N.t("optSitesGranted"));
+    }
+    renderSites();
+  }).catch((err) => { siteWarn.textContent = err.message; });
+}
+
+siteForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const pattern = toPattern(siteInput.value);
+  siteWarn.textContent = pattern ? "" : I18N.t("optSitesInvalid");
+  if (pattern) requestSites([pattern]);
+});
+document.getElementById("site-all").addEventListener("click", () => {
+  siteWarn.textContent = "";
+  requestSites(ALL_SITES);
+});
+browser.permissions.onAdded.addListener(renderSites);
+browser.permissions.onRemoved.addListener(renderSites);
+
 function translatePage(root = document) {
   root.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = I18N.t(el.dataset.i18n); });
   root.querySelectorAll("[data-i18n-placeholder]").forEach((el) => { el.placeholder = I18N.t(el.dataset.i18nPlaceholder); });
@@ -116,6 +189,7 @@ async function applyLanguage() {
   translatePage();
   translatePage(rowTpl.content);
   render();
+  renderSites();
 }
 
 const langSelect = document.getElementById("lang");
