@@ -30,7 +30,7 @@ no tracking, no account.
   Nothing is inserted until you confirm.
 - **Context menu** — right-click any text field → *Insert snippet*.
 - **Works where you type** — plain text fields, textareas and rich-text editors (e.g. Jira's visual editor).
-- **Simple settings page** — add, edit and delete snippets, saved automatically.
+- **Simple settings page** — add, edit and delete snippets, saved automatically, with a *Try it* field to test them right away.
 - **Export / import** as JSON, for backups or moving to another machine.
 - **English and German** — follows your browser language, or pick one on the settings page.
 - **Follows your theme** — light and dark, using the same system colors as Firefox's own menus.

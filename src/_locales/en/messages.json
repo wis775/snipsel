@@ -96,5 +96,14 @@
   },
   "optLangAuto": {
     "message": "Browser language"
+  },
+  "optTryTitle": {
+    "message": "Try it"
+  },
+  "optTryPh": {
+    "message": "Type ; here to test your snippets…"
+  },
+  "optTryRich": {
+    "message": "Rich-text field (like Jira's visual editor):"
   }
 }

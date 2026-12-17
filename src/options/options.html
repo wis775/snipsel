@@ -22,6 +22,12 @@
     </div>
   </header>
   <p class="hint" data-i18n="optHint"></p>
+  <section class="try">
+    <h2 data-i18n="optTryTitle"></h2>
+    <textarea id="try" rows="5" data-i18n-placeholder="optTryPh"></textarea>
+    <p class="hint small" data-i18n="optTryRich"></p>
+    <div id="try-rich" class="rich" contenteditable="true"></div>
+  </section>
   <div id="list"></div>
   <div id="status" role="status"></div>
   <template id="row">
@@ -37,5 +43,7 @@
   </template>
   <script src="../i18n.js"></script>
   <script src="options.js"></script>
+  <!-- Content-Scripts laufen nicht auf Erweiterungsseiten, daher hier direkt laden -->
+  <script src="../content.js"></script>
 </body>
 </html>

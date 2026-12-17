@@ -96,5 +96,14 @@
   },
   "optLangAuto": {
     "message": "Browsersprache"
+  },
+  "optTryTitle": {
+    "message": "Ausprobieren"
+  },
+  "optTryPh": {
+    "message": "Tippe hier ; um deine Bausteine zu testen …"
+  },
+  "optTryRich": {
+    "message": "Rich-Text-Feld (wie der visuelle Editor in Jira):"
   }
 }
