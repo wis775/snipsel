@@ -28,10 +28,11 @@ no tracking, no account.
 - **Autocomplete on `;`** — a small list opens at the cursor and filters as you type, by shortcut or name.
   <kbd>↑</kbd> <kbd>↓</kbd> to choose, <kbd>Enter</kbd> or <kbd>Tab</kbd> to insert, <kbd>Esc</kbd> to close.
   Nothing is inserted until you confirm.
-- **Context menu** — right-click any text field → *Textbaustein einfügen*.
+- **Context menu** — right-click any text field → *Insert snippet*.
 - **Works where you type** — plain text fields, textareas and rich-text editors (e.g. Jira's visual editor).
 - **Simple settings page** — add, edit and delete snippets, saved automatically.
 - **Export / import** as JSON, for backups or moving to another machine.
+- **English and German** — follows your browser language, or pick one on the settings page.
 - **Follows your theme** — light and dark, using the same system colors as Firefox's own menus.
 - **Private** — snippets stay in your browser (`storage.local`). No network requests.
 
@@ -88,6 +89,7 @@ No tooling required. The extension lives in [`src/`](src):
 | `manifest.json` | Manifest V3, permissions: `storage`, `menus` |
 | `content.js` | Autocomplete list and insertion into text fields |
 | `background.js` | Context menu |
+| `i18n.js`, `_locales/` | English and German texts |
 | `options/` | Settings page |
 | `defaults.js` | Starter snippets |
 

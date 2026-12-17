@@ -7,12 +7,26 @@
 
   let templates = [];
   let inserting = false;
+  const HINTS = {
+    en: "↑↓ choose · Enter/Tab insert · Esc close",
+    de: "↑↓ wählen · Enter/Tab übernehmen · Esc schließen"
+  };
+  let hint = HINTS.en;
+  function applyLang(setting) {
+    const ui = (browser.i18n.getUILanguage() || "en").slice(0, 2).toLowerCase();
+    const lang = HINTS[setting] ? setting : (HINTS[ui] ? ui : "en");
+    hint = HINTS[lang];
+    if (popup.foot) popup.foot.textContent = hint;
+  }
+  browser.storage.local.get("lang").then(({ lang }) => applyLang(lang));
 
   browser.storage.local.get("templates").then(({ templates: t }) => {
     templates = Array.isArray(t) ? t : [];
   });
   browser.storage.onChanged.addListener((changes, area) => {
-    if (area === "local" && changes.templates) templates = changes.templates.newValue || [];
+    if (area !== "local") return;
+    if (changes.templates) templates = changes.templates.newValue || [];
+    if (changes.lang) applyLang(changes.lang.newValue);
   });
 
   // ---------- Hilfsfunktionen ----------
@@ -122,7 +136,7 @@
   // ---------- Auswahlliste ----------
 
   const popup = {
-    host: null, list: null, items: [], index: 0, ctx: null,
+    host: null, list: null, foot: null, items: [], index: 0, ctx: null,
 
     ensure() {
       if (this.host && this.host.isConnected) return;
@@ -145,8 +159,10 @@
           .foot { font-size: .85em; opacity: .6; padding: 5px 10px 3px;
                   border-top: 1px solid color-mix(in srgb, MenuText 20%, transparent); margin-top: 4px; }
         </style>
-        <div class="box"><div class="list"></div><div class="foot">↑↓ wählen · Enter/Tab übernehmen · Esc schließen</div></div>`;
+        <div class="box"><div class="list"></div><div class="foot"></div></div>`;
       this.list = root.querySelector(".list");
+      this.foot = root.querySelector(".foot");
+      this.foot.textContent = hint;
       // mousedown statt click, damit das Textfeld den Fokus behält
       this.list.addEventListener("mousedown", (e) => {
         const item = e.composedPath().find((n) => n.classList && n.classList.contains("item"));

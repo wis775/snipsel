@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <title>Snipsel</title>
@@ -9,25 +9,33 @@
   <header>
     <h1>Snipsel</h1>
     <div class="actions">
-      <button id="add">+ Neuer Baustein</button>
-      <button id="export">Exportieren</button>
-      <label class="button">Importieren<input type="file" id="import" accept=".json,application/json" hidden></label>
+      <button id="add" data-i18n="optAdd"></button>
+      <button id="export" data-i18n="optExport"></button>
+      <label class="button"><span data-i18n="optImport"></span><input type="file" id="import" accept=".json,application/json" hidden></label>
+      <label class="lang"><span data-i18n="optLanguage"></span>
+        <select id="lang">
+          <option value="auto" data-i18n="optLangAuto"></option>
+          <option value="en">English</option>
+          <option value="de">Deutsch</option>
+        </select>
+      </label>
     </div>
   </header>
-  <p class="hint">Tippe <code>;</code> in ein Textfeld: Eine Auswahlliste zeigt passende Bausteine und filtert beim Weitertippen (Kürzel oder Name). Mit ↑↓ wählen, Enter/Tab übernehmen, Esc schließen. Alternativ per Rechtsklick → „Textbaustein einfügen“. Änderungen werden automatisch gespeichert.</p>
+  <p class="hint" data-i18n="optHint"></p>
   <div id="list"></div>
   <div id="status" role="status"></div>
   <template id="row">
     <section class="tpl">
       <div class="meta">
-        <input class="name" placeholder="Name, z. B. User Story">
-        <input class="trigger" placeholder="Kürzel, z. B. ;story">
-        <button class="del" title="Löschen">Löschen</button>
+        <input class="name" data-i18n-placeholder="optNamePh">
+        <input class="trigger" data-i18n-placeholder="optTriggerPh">
+        <button class="del" data-i18n="optDelete"></button>
       </div>
-      <textarea class="text" rows="8" placeholder="Text des Bausteins"></textarea>
+      <textarea class="text" rows="8" data-i18n-placeholder="optTextPh"></textarea>
       <div class="warn"></div>
     </section>
   </template>
+  <script src="../i18n.js"></script>
   <script src="options.js"></script>
 </body>
 </html>

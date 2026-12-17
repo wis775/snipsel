@@ -39,3 +39,5 @@ textarea { width: 100%; font-family: ui-monospace, monospace; resize: vertical; 
 .warn { color: var(--warn); font-size: 13px; margin-top: 4px; }
 #status { position: fixed; bottom: 16px; right: 16px; background: var(--toast-bg); color: var(--toast-fg); padding: 6px 12px; border-radius: 6px; opacity: 0; transition: opacity .2s; }
 #status.show { opacity: 1; }
+.lang { display: flex; align-items: center; gap: 6px; margin-left: 8px; color: var(--muted); }
+select { font: inherit; padding: 5px 8px; border: 1px solid var(--field-border); border-radius: 6px; background: var(--field-bg); color: var(--fg); }

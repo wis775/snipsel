@@ -1,0 +1,100 @@
+{
+  "extName": {
+    "message": "Snipsel"
+  },
+  "extDescription": {
+    "message": "Tiny text snippets: type ; and pick a snippet, or insert one from the context menu."
+  },
+  "actionTitle": {
+    "message": "Snipsel – manage snippets"
+  },
+  "menuInsert": {
+    "message": "Insert snippet"
+  },
+  "menuManage": {
+    "message": "Manage snippets…"
+  },
+  "popupHint": {
+    "message": "↑↓ choose · Enter/Tab insert · Esc close"
+  },
+  "optAdd": {
+    "message": "+ New snippet"
+  },
+  "optExport": {
+    "message": "Export"
+  },
+  "optImport": {
+    "message": "Import"
+  },
+  "optHint": {
+    "message": "Type ; in any text field: a list shows matching snippets and filters as you type (shortcut or name). ↑↓ to choose, Enter/Tab to insert, Esc to close. Or right-click → “Insert snippet”. Changes are saved automatically."
+  },
+  "optNamePh": {
+    "message": "Name, e.g. User Story"
+  },
+  "optTriggerPh": {
+    "message": "Shortcut, e.g. ;story"
+  },
+  "optTextPh": {
+    "message": "Snippet text"
+  },
+  "optDelete": {
+    "message": "Delete"
+  },
+  "optSaved": {
+    "message": "Saved"
+  },
+  "optWarnSpace": {
+    "message": "The shortcut must not contain spaces."
+  },
+  "optWarnDup": {
+    "message": "This shortcut is already used."
+  },
+  "optConfirmDelete": {
+    "message": "Delete “$NAME$”?",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "optDefaultName": {
+    "message": "New snippet"
+  },
+  "optSnippet": {
+    "message": "Snippet"
+  },
+  "optImportNone": {
+    "message": "No snippets found."
+  },
+  "optImportConfirm": {
+    "message": "$COUNT$ snippets found.\n\nOK = replace existing snippets\nCancel = add them (same shortcuts are overwritten)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "optImported": {
+    "message": "$COUNT$ snippets imported",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "optImportFailed": {
+    "message": "Import failed: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "optLanguage": {
+    "message": "Language"
+  },
+  "optLangAuto": {
+    "message": "Browser language"
+  }
+}

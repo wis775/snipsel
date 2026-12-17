@@ -1,0 +1,100 @@
+{
+  "extName": {
+    "message": "Snipsel"
+  },
+  "extDescription": {
+    "message": "Schnelle Textbausteine: ; tippen und Baustein wählen, oder per Kontextmenü einfügen."
+  },
+  "actionTitle": {
+    "message": "Snipsel – Bausteine verwalten"
+  },
+  "menuInsert": {
+    "message": "Textbaustein einfügen"
+  },
+  "menuManage": {
+    "message": "Bausteine verwalten …"
+  },
+  "popupHint": {
+    "message": "↑↓ wählen · Enter/Tab übernehmen · Esc schließen"
+  },
+  "optAdd": {
+    "message": "+ Neuer Baustein"
+  },
+  "optExport": {
+    "message": "Exportieren"
+  },
+  "optImport": {
+    "message": "Importieren"
+  },
+  "optHint": {
+    "message": "Tippe ; in ein Textfeld: Eine Auswahlliste zeigt passende Bausteine und filtert beim Weitertippen (Kürzel oder Name). Mit ↑↓ wählen, Enter/Tab übernehmen, Esc schließen. Alternativ per Rechtsklick → „Textbaustein einfügen“. Änderungen werden automatisch gespeichert."
+  },
+  "optNamePh": {
+    "message": "Name, z. B. User Story"
+  },
+  "optTriggerPh": {
+    "message": "Kürzel, z. B. ;story"
+  },
+  "optTextPh": {
+    "message": "Text des Bausteins"
+  },
+  "optDelete": {
+    "message": "Löschen"
+  },
+  "optSaved": {
+    "message": "Gespeichert"
+  },
+  "optWarnSpace": {
+    "message": "Das Kürzel darf keine Leerzeichen enthalten."
+  },
+  "optWarnDup": {
+    "message": "Dieses Kürzel ist doppelt vergeben."
+  },
+  "optConfirmDelete": {
+    "message": "„$NAME$“ löschen?",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "optDefaultName": {
+    "message": "Neuer Baustein"
+  },
+  "optSnippet": {
+    "message": "Baustein"
+  },
+  "optImportNone": {
+    "message": "Keine Bausteine gefunden."
+  },
+  "optImportConfirm": {
+    "message": "$COUNT$ Bausteine gefunden.\n\nOK = vorhandene Bausteine ersetzen\nAbbrechen = hinzufügen (gleiche Kürzel werden überschrieben)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "optImported": {
+    "message": "$COUNT$ Bausteine importiert",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "optImportFailed": {
+    "message": "Import fehlgeschlagen: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "optLanguage": {
+    "message": "Sprache"
+  },
+  "optLangAuto": {
+    "message": "Browsersprache"
+  }
+}

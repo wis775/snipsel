@@ -19,7 +19,7 @@ function save() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(async () => {
     await browser.storage.local.set({ templates });
-    flash("Gespeichert");
+    flash(I18N.t("optSaved"));
   }, 400);
 }
 
@@ -28,8 +28,8 @@ function warnings() {
   templates.forEach((t, i) => {
     const msgs = [];
     if (t.trigger) {
-      if (/\s/.test(t.trigger)) msgs.push("Das Kürzel darf keine Leerzeichen enthalten.");
-      if (templates.some((o, j) => j !== i && o.trigger === t.trigger)) msgs.push("Dieses Kürzel ist doppelt vergeben.");
+      if (/\s/.test(t.trigger)) msgs.push(I18N.t("optWarnSpace"));
+      if (templates.some((o, j) => j !== i && o.trigger === t.trigger)) msgs.push(I18N.t("optWarnDup"));
     }
     sections[i].querySelector(".warn").textContent = msgs.join(" ");
   });
@@ -49,7 +49,7 @@ function render() {
     trigger.addEventListener("input", () => { t.trigger = trigger.value.trim(); warnings(); save(); });
     text.addEventListener("input", () => { t.text = text.value; save(); });
     node.querySelector(".del").addEventListener("click", () => {
-      if (!confirm(`„${t.name || t.trigger || "Baustein"}“ löschen?`)) return;
+      if (!confirm(I18N.t("optConfirmDelete", t.name || t.trigger || I18N.t("optSnippet")))) return;
       templates = templates.filter((x) => x !== t);
       render();
       save();
@@ -60,7 +60,7 @@ function render() {
 }
 
 document.getElementById("add").addEventListener("click", () => {
-  templates.push({ id: newId(), name: "Neuer Baustein", trigger: ";", text: "" });
+  templates.push({ id: newId(), name: I18N.t("optDefaultName"), trigger: ";", text: "" });
   render();
   save();
   list.lastElementChild.querySelector(".name").select();
@@ -83,11 +83,11 @@ document.getElementById("import").addEventListener("change", async (e) => {
   try {
     const data = JSON.parse(await file.text());
     const incoming = Array.isArray(data) ? data : data.templates;
-    if (!Array.isArray(incoming)) throw new Error("Keine Bausteine gefunden.");
+    if (!Array.isArray(incoming)) throw new Error(I18N.t("optImportNone"));
     const clean = incoming
       .filter((t) => t && typeof t.text === "string")
       .map((t) => ({ id: newId(), name: String(t.name || ""), trigger: String(t.trigger || "").trim(), text: t.text }));
-    const replace = confirm(`${clean.length} Bausteine gefunden.\n\nOK = vorhandene Bausteine ersetzen\nAbbrechen = hinzufügen (gleiche Kürzel werden überschrieben)`);
+    const replace = confirm(I18N.t("optImportConfirm", clean.length));
     if (replace) {
       templates = clean;
     } else {
@@ -99,13 +99,34 @@ document.getElementById("import").addEventListener("change", async (e) => {
     }
     render();
     await browser.storage.local.set({ templates });
-    flash(`${clean.length} Bausteine importiert`);
+    flash(I18N.t("optImported", clean.length));
   } catch (err) {
-    alert("Import fehlgeschlagen: " + err.message);
+    alert(I18N.t("optImportFailed", err.message));
   }
 });
 
-browser.storage.local.get("templates").then(({ templates: t }) => {
-  templates = Array.isArray(t) ? t : [];
+function translatePage(root = document) {
+  root.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = I18N.t(el.dataset.i18n); });
+  root.querySelectorAll("[data-i18n-placeholder]").forEach((el) => { el.placeholder = I18N.t(el.dataset.i18nPlaceholder); });
+  document.documentElement.lang = I18N.lang;
+}
+
+async function applyLanguage() {
+  await I18N.load();
+  translatePage();
+  translatePage(rowTpl.content);
   render();
+}
+
+const langSelect = document.getElementById("lang");
+langSelect.addEventListener("change", async () => {
+  await browser.storage.local.set({ lang: langSelect.value });
+  await applyLanguage();
 });
+
+(async () => {
+  const { templates: t, lang } = await browser.storage.local.get(["templates", "lang"]);
+  templates = Array.isArray(t) ? t : [];
+  langSelect.value = lang || "auto";
+  await applyLanguage();
+})();
