@@ -131,19 +131,19 @@
       const root = this.host.attachShadow({ mode: "closed" });
       root.innerHTML = `
         <style>
+          /* Systemfarben wie im nativen Kontextmenü (Menu, SelectedItem), folgen hell/dunkel automatisch. */
           :host { color-scheme: light dark; }
-          .box { --bg:#fff; --fg:#1f2937; --muted:#6b7280; --sel:#2563eb; --selfg:#fff; --border:#d1d5db;
-                 font: 13px/1.3 system-ui, sans-serif; background: var(--bg); color: var(--fg);
-                 border: 1px solid var(--border); border-radius: 6px; box-shadow: 0 6px 20px rgba(0,0,0,.18);
-                 min-width: 220px; max-width: 360px; max-height: 260px; overflow-y: auto; padding: 4px; }
-          @media (prefers-color-scheme: dark) {
-            .box { --bg:#2b2a33; --fg:#e5e7eb; --muted:#9ca3af; --sel:#3b82f6; --border:#4b4a55; }
-          }
-          .item { display: flex; justify-content: space-between; gap: 12px; padding: 5px 8px; border-radius: 4px; cursor: pointer; }
-          .item .trig { font-family: ui-monospace, monospace; color: var(--muted); }
-          .item.active { background: var(--sel); color: var(--selfg); }
-          .item.active .trig { color: var(--selfg); }
-          .foot { color: var(--muted); font-size: 11px; padding: 4px 8px 2px; border-top: 1px solid var(--border); margin-top: 4px; }
+          .box { font: menu; background: Menu; color: MenuText;
+                 border: 1px solid color-mix(in srgb, MenuText 20%, transparent); border-radius: 8px;
+                 box-shadow: 0 4px 16px rgba(0,0,0,.25);
+                 min-width: 240px; max-width: 380px; max-height: 280px; overflow-y: auto; padding: 4px; }
+          .item { display: flex; justify-content: space-between; align-items: center; gap: 16px;
+                  padding: 6px 10px; border-radius: 4px; cursor: default; }
+          .item .trig { opacity: .65; }
+          .item.active { background: SelectedItem; color: SelectedItemText; }
+          .item.active .trig { opacity: .85; }
+          .foot { font-size: .85em; opacity: .6; padding: 5px 10px 3px;
+                  border-top: 1px solid color-mix(in srgb, MenuText 20%, transparent); margin-top: 4px; }
         </style>
         <div class="box"><div class="list"></div><div class="foot">↑↓ wählen · Enter/Tab übernehmen · Esc schließen</div></div>`;
       this.list = root.querySelector(".list");

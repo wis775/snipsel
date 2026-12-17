@@ -24,7 +24,7 @@ h1 { font-size: 22px; margin: 0; }
 .actions { display: flex; gap: 8px; }
 button, .button { font: inherit; padding: 6px 12px; border: 1px solid var(--field-border); border-radius: 6px; background: var(--btn-bg); color: var(--fg); cursor: pointer; }
 button:hover, .button:hover { background: var(--btn-hover); }
-#add { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+#add { background: AccentColor; border-color: AccentColor; color: AccentColorText; }
 #add:hover { filter: brightness(1.1); }
 .hint { color: var(--muted); }
 code { background: var(--btn-bg); padding: 1px 4px; border-radius: 4px; }
@@ -33,7 +33,7 @@ code { background: var(--btn-bg); padding: 1px 4px; border-radius: 4px; }
 .meta .name { flex: 2; }
 .meta .trigger { flex: 1; font-family: monospace; }
 input, textarea { font: inherit; padding: 6px 8px; border: 1px solid var(--field-border); border-radius: 6px; box-sizing: border-box; background: var(--field-bg); color: var(--fg); }
-input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+input:focus, textarea:focus { outline: 2px solid AccentColor; outline-offset: -1px; }
 textarea { width: 100%; font-family: ui-monospace, monospace; resize: vertical; }
 .del { color: var(--danger); }
 .warn { color: var(--warn); font-size: 13px; margin-top: 4px; }
