@@ -1,0 +1,46 @@
+name: Check
+
+# Schnelle Prüfung für Pull Requests: Syntax, JSON und ob die Version erhöht wurde.
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: JavaScript-Syntax
+        run: find src -name '*.js' -print0 | xargs -0 -n1 node --check
+
+      - name: JSON gültig
+        run: find src -name '*.json' -print0 | xargs -0 -n1 jq empty
+
+      - name: Übersetzungen vollständig
+        run: |
+          diff <(jq -r 'keys[]' src/_locales/en/messages.json) <(jq -r 'keys[]' src/_locales/de/messages.json)
+
+      - name: Version erhöht?
+        run: |
+          NEW=$(jq -r .version src/manifest.json)
+          OLD=$(git show "origin/${{ github.base_ref }}:src/manifest.json" | jq -r .version)
+          if [ "$NEW" = "$OLD" ]; then
+            echo "::warning::Version ist unverändert ($NEW). Nach dem Merge wird kein neues Release gebaut."
+          else
+            echo "Version $OLD -> $NEW: nach dem Merge entsteht Release v$NEW."
+          fi
+
+      - name: .xpi bauen
+        run: mkdir -p dist && cd src && zip -qr ../dist/snipsel.xpi .
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: snipsel-xpi
+          path: dist/snipsel.xpi

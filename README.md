@@ -97,6 +97,12 @@ Load `src/manifest.json` via `about:debugging` and reload after changes.
 To package: `cd src && zip -r ../snipsel.xpi .`
 To sign for permanent installation: `npx web-ext sign --source-dir src --channel unlisted`.
 
+### Releases
+
+Releases are automatic. Bump `version` in `src/manifest.json` in your pull request; after the merge
+to `main`, GitHub Actions builds the `.xpi` and publishes the release `v<version>`.
+Every pull request is checked (syntax, JSON, translations) and gets the built `.xpi` as an artifact.
+
 Issues and pull requests are welcome.
 
 ## License
